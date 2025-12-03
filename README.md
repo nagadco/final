@@ -13,7 +13,7 @@ Interactive analytics dashboard for Farq branch data with auto-hide panels featu
 
 ## Deployment
 
-Deployed on Vercel: [Live Demo](https://farq-dashboard.vercel.app)
+Deployed on Vercel: [Live Demo](https://farq-dashboard-clean-c5ggaux92-abdulrhmans-projects-cbc38df2.vercel.app)
 
 ## Data Files
 
