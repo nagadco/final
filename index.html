@@ -33,6 +33,11 @@
             z-index: 1000;
             display: flex;
             flex-direction: column;
+            transition: transform 0.3s ease-in-out;
+        }
+
+        .sidebar.hidden {
+            transform: translateX(-100%);
         }
 
         .sidebar-header {
@@ -2232,42 +2237,52 @@
 
         // Auto-hide sidebar functionality
         let hideTimeout;
+        const sidebar = document.querySelector('.sidebar');
         const filterPanel = document.querySelector('.map-filters-container');
         const detailPanel = document.querySelector('.detail-sidebar');
 
+        // Hide all panels initially
+        if (sidebar) sidebar.classList.add('hidden');
+        if (filterPanel) filterPanel.classList.add('hidden');
+        if (detailPanel) detailPanel.classList.add('hidden');
+
         function hidePanels() {
-            if (filterPanel) filterPanel.classList.add('hidden');
-            if (detailPanel) detailPanel.classList.add('hidden');
+            clearTimeout(hideTimeout);
+            hideTimeout = setTimeout(() => {
+                if (sidebar) sidebar.classList.add('hidden');
+                if (filterPanel) filterPanel.classList.add('hidden');
+                if (detailPanel) detailPanel.classList.add('hidden');
+            }, 2000); // Hide after 2 seconds of inactivity
         }
 
         function showPanels() {
+            clearTimeout(hideTimeout);
+            if (sidebar) sidebar.classList.remove('hidden');
             if (filterPanel) filterPanel.classList.remove('hidden');
             if (detailPanel) detailPanel.classList.remove('hidden');
         }
 
-        function scheduleHide() {
-            clearTimeout(hideTimeout);
-            showPanels();
-            hideTimeout = setTimeout(hidePanels, 1500); // Hide after 1.5 seconds of inactivity
+        // Show panels on map interactions
+        map.on('movestart', showPanels);
+        map.on('moveend', hidePanels);
+        map.on('zoomstart', showPanels);
+        map.on('zoomend', hidePanels);
+
+        // Show panels when hovering over them or their trigger areas
+        if (sidebar) {
+            sidebar.addEventListener('mouseenter', () => {
+                clearTimeout(hideTimeout);
+                showPanels();
+            });
+            sidebar.addEventListener('mouseleave', hidePanels);
         }
 
-        // Show panels on map interactions
-        map.on('move', scheduleHide);
-        map.on('zoom', scheduleHide);
-        map.on('rotate', scheduleHide);
-        map.on('pitch', scheduleHide);
-        map.on('drag', scheduleHide);
-        map.on('wheel', scheduleHide);
-
-        // Show panels when hovering over them
         if (filterPanel) {
             filterPanel.addEventListener('mouseenter', () => {
                 clearTimeout(hideTimeout);
                 showPanels();
             });
-            filterPanel.addEventListener('mouseleave', () => {
-                scheduleHide();
-            });
+            filterPanel.addEventListener('mouseleave', hidePanels);
         }
 
         if (detailPanel) {
@@ -2275,13 +2290,18 @@
                 clearTimeout(hideTimeout);
                 showPanels();
             });
-            detailPanel.addEventListener('mouseleave', () => {
-                scheduleHide();
-            });
+            detailPanel.addEventListener('mouseleave', hidePanels);
         }
 
-        // Initial schedule to hide after page load
-        scheduleHide();
+        // Show panels when mouse is near edges
+        document.addEventListener('mousemove', (e) => {
+            const leftEdge = e.clientX < 150;
+            const rightEdge = e.clientX > window.innerWidth - 150;
+            
+            if (leftEdge || rightEdge) {
+                showPanels();
+            }
+        });
 
         // Load data
         async function loadData() {
