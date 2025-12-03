@@ -2338,7 +2338,10 @@
                 };
 
                 // Load large file from GitHub raw (to bypass Vercel's 50MB limit)
-                const githubRaw = 'https://raw.githubusercontent.com/farq-tech/final_dashbord/main/data/';
+                const githubRaw = 'https://raw.githubusercontent.com/nagadco/final/main/data/';
+                
+                // Show loading progress
+                document.getElementById('loading').innerHTML = '<div style="color: #2d7a4f; text-align: center;"><h2>Loading Data...</h2><p>Please wait, loading 78MB of branch data...</p></div>';
                 
                 const [jahezData, chefsData, hungerstationData, jahezPrime, hungerstationPrime] = await Promise.all([
                     loadJSON(githubRaw + 'farq_db_public_source_providers.json'),
